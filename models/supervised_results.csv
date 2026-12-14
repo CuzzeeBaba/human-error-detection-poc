@@ -1,0 +1,2 @@
+model,accuracy,roc_auc,true_positives,false_positives,true_negatives,false_negatives
+Random Forest (Supervised),0.9933333333333333,1.0,29,0,269,2

@@ -1,0 +1,2 @@
+model,accuracy,roc_auc,true_positives,false_positives,true_negatives,false_negatives
+Isolation Forest (Unsupervised),0.916,0.894665064779037,61,42,855,42

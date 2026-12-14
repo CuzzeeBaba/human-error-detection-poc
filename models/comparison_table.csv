@@ -1,0 +1,10 @@
+Metric,"Supervised
+(Random Forest)","Unsupervised
+(Isolation Forest)"
+Accuracy,99.33%,91.60%
+ROC-AUC Score,100.00%,89.47%
+True Positives (Threats Caught),29,61
+False Positives (Wrong Flags),0,42
+True Negatives (Normal Correct),269,855
+False Negatives (Threats Missed),2,42
+Requires Labelled Data,YES,NO
