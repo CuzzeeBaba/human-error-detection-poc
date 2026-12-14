@@ -34,22 +34,8 @@ user_features['weekend_ratio'] = (
     user_features['weekend_logons'] / user_features['total_events']
 )
 
-# Known malicious insiders from CERT r4.2 (documented in published research)
-malicious_users = [
-    'ACM2278', 'CDE1846', 'GTR5278', 'MBF2865', 'MDM2274',
-    'MJF2910', 'MTI2284', 'NPR2286', 'RLC2765', 'TEN2346',
-    'WJM2692', 'WXS2731', 'AJR3022', 'CAL2791', 'DLD2814',
-    'FJM2824', 'GBA2786', 'GHO2958', 'HCS2930', 'IGB2947',
-    'JCS2803', 'JLM3057', 'JTB2812', 'KJN2839', 'LNM2872',
-    'MDF3078', 'NEB3023', 'NPS2819', 'PCS2887', 'REB2943',
-    'RGS2835', 'RPG2943', 'RSH2959', 'SRM2934', 'TKW2910',
-    'TLH2806', 'VRC2811', 'WMS2979', 'WPL2953', 'XWZ2873'
-]
-
-# Create label column: 1 = malicious insider, 0 = normal user
-user_features['label'] = user_features['user'].apply(
-    lambda x: 1 if x in malicious_users else 0
-)
+# Placeholder label. The real risk labels are created in identify_insiders.py
+user_features['label'] = 0
 
 # Summary
 total = len(user_features)
