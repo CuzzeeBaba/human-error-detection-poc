@@ -1,138 +1,90 @@
-================================================================
-AI-BASED DETECTION OF HUMAN-ERROR-INDUCED CYBERSECURITY INCIDENTS
-A Proof-of-Concept Comparative Tool
-MSc Information and Communication Technology Dissertation
-================================================================
+# Detecting Human-Error-Induced Cybersecurity Incidents
 
-OVERVIEW
---------
-This artefact is a proof-of-concept tool developed to empirically 
-demonstrate the comparison between supervised and unsupervised 
-machine learning approaches in detecting human-error-induced 
-cybersecurity incidents.
+**A comparative proof-of-concept: supervised (Random Forest) vs unsupervised (Isolation Forest) machine learning**
 
-It uses the CERT Insider Threat Dataset r4.2 (Carnegie Mellon 
-University) and applies two machine learning models:
+Built for my MSc Information and Communication Technology dissertation at Anglia Ruskin University. The project compares how the two approaches detect risky user behaviour in the CERT Insider Threat Dataset r4.2, and presents the results in an interactive Streamlit dashboard.
 
-  - Random Forest Classifier (Supervised Learning)
-  - Isolation Forest (Unsupervised Learning)
+## What it does
 
-Results are presented through an interactive Streamlit dashboard.
+- Turns 854,859 login/logout events from 1,000 simulated employees into one behavioural profile per user
+- Combines 8 behavioural features with 5 Big Five personality scores (13 features in total)
+- Trains a **Random Forest** (supervised) and an **Isolation Forest** (unsupervised) on the same data
+- Compares them side by side in charts and an interactive dashboard
 
+## Results
 
-REQUIREMENTS
-------------
-- Python 3.8 or higher
-- All dependencies listed in requirements.txt
+| Metric | Random Forest (supervised) | Isolation Forest (unsupervised) |
+|---|---|---|
+| Accuracy | 99.33% | 91.60% |
+| ROC-AUC | 1.00 | 0.89 |
+| Threats caught | 29 of 31 | 61 of 103 |
+| False alarms | 0 | 42 |
+| Threats missed | 2 | 42 |
+| Needs labels | Yes | No |
 
+The Random Forest was scored on a held-out test set of 300 users. The Isolation Forest was scored on all 1,000 users, so the two are not a like-for-like comparison. See the limitations below.
 
-INSTALLATION INSTRUCTIONS
---------------------------
-Step 1: Open a terminal or command prompt
+## Quick start (dashboard only)
 
-Step 2: Navigate to this folder:
-        cd cybersecurity_project
+The processed dataset (`data/user_features_final.csv`) is included, so you can run the dashboard without downloading the raw CERT files.
 
-Step 3: Create a virtual environment:
-        python -m venv venv
+```bash
+git clone https://github.com/CuzzeeBaba/human-error-detection-poc.git
+cd human-error-detection-poc
+python -m venv venv
+venv\Scripts\activate          # Mac/Linux: source venv/bin/activate
+pip install -r requirements.txt
+streamlit run stage5_dashboard.py
+```
 
-Step 4: Activate the virtual environment:
-        Windows:  venv\Scripts\activate
-        Mac/Linux: source venv/bin/activate
+The dashboard opens at http://localhost:8501.
 
-Step 5: Install all required libraries:
-        pip install -r requirements.txt
+## Rebuilding from the raw data
 
+The raw CERT files are not in this repository because of their size (`http.csv` alone is about 14 GB).
 
-HOW TO RUN THE TOOL
---------------------
-Make sure your virtual environment is activated, then run:
+1. Download CERT Insider Threat Dataset r4.2: https://kilthub.cmu.edu/articles/dataset/Insider_Threat_Test_Dataset/12841247
+2. Put `logon.csv` and `psychometric.csv` in the `data/` folder
+3. Run the scripts in this order:
 
-        streamlit run stage5_dashboard.py
+```bash
+python stage1_feature_engineering.py
+python identify_insiders.py
+python stage2_supervised_model.py
+python stage3_unsupervised_model.py
+python stage4_comparison.py
+streamlit run stage5_dashboard.py
+```
 
-The dashboard will open in your browser at:
-        http://localhost:8501
+## Project structure
 
-
-FILE STRUCTURE
---------------
-cybersecurity_project/
-│
-├── README.txt                        This file
-├── requirements.txt                  Required Python libraries
-│
-├── stage1_explore.py                 Dataset exploration
-├── stage1_feature_engineering.py     Feature engineering and labelling
-├── stage2_supervised_model.py        Random Forest model
-├── stage3_unsupervised_model.py      Isolation Forest model
-├── stage4_comparison.py              Side-by-side comparison charts
-├── stage5_dashboard.py               Interactive Streamlit dashboard
-│
+```
+.
+├── stage1_explore.py               First look at the raw logon data
+├── stage1_feature_engineering.py   Builds per-user behavioural features
+├── identify_insiders.py            Merges personality scores and creates risk labels
+├── stage2_supervised_model.py      Random Forest: training and evaluation
+├── stage3_unsupervised_model.py    Isolation Forest: training and evaluation
+├── stage4_comparison.py            Side-by-side comparison charts and table
+├── stage5_dashboard.py             Streamlit dashboard
+├── check_*.py                      Helper scripts used to inspect the dataset
+├── requirements.txt
 ├── data/
-│   ├── logon.csv                     Raw CERT dataset - login events
-│   ├── device.csv                    Raw CERT dataset - device events
-│   ├── email.csv                     Raw CERT dataset - email events
-│   ├── file.csv                      Raw CERT dataset - file events
-│   ├── http.csv                      Raw CERT dataset - web events
-│   ├── psychometric.csv              Employee personality scores
-│   └── user_features_final.csv       Processed and labelled dataset
-│
-└── models/
-    ├── supervised_results.csv
-    ├── unsupervised_results.csv
-    ├── comparison_table.csv
-    ├── supervised_confusion_matrix.png
-    ├── supervised_roc_curve.png
-    ├── supervised_feature_importance.png
-    ├── unsupervised_confusion_matrix.png
-    ├── unsupervised_roc_curve.png
-    ├── unsupervised_anomaly_scores.png
-    ├── comparison_bar_chart.png
-    ├── comparison_confusion_matrices.png
-    └── comparison_threat_breakdown.png
+│   └── user_features_final.csv     Processed, labelled dataset
+└── models/                         Saved charts and results (CSV and PNG)
+```
 
+## Limitations
 
-DATASET INFORMATION
---------------------
-Name:    CERT Insider Threat Dataset r4.2
-Source:  Carnegie Mellon University Software Engineering Institute
-URL:     https://kilthub.cmu.edu/articles/dataset/
-         Insider_Threat_Test_Dataset/12841247
-Records: 854,859 login/logout events
-Users:   1,000 employees
-Period:  January 2010 - May 2011
+- **Labels are rule-based.** The CERT files I used did not include ground-truth labels. I created the "high-risk" label from low Conscientiousness combined with high Neuroticism, or a high after-hours login ratio. The models are trained on features that overlap with those rules, so the 99.33% supervised result is optimistic. The unsupervised result is the more meaningful one.
+- **Not like for like.** The supervised model is scored on a 30% held-out split. The unsupervised model is scored on the full 1,000 users.
+- **Logon data only.** The CERT email, device, file and web logs were not used.
+- **Simulated data.** CERT r4.2 is a synthetic dataset, so results may not carry over to a real organisation.
 
+## Tools
 
-KEY RESULTS
------------
-Supervised Model (Random Forest):
-  - Accuracy:          99.33%
-  - ROC-AUC:           100.00%
-  - Threats Caught:    29 out of 31 (test set)
-  - False Alarms:      0
+Python, pandas, NumPy, scikit-learn, matplotlib, seaborn, Streamlit
 
-Unsupervised Model (Isolation Forest):
-  - Accuracy:          91.60%
-  - ROC-AUC:           89.47%
-  - Threats Caught:    61 out of 103
-  - False Alarms:      42
+## Author
 
-KEY FINDING: The supervised model achieves higher precision but 
-requires labelled training data. The unsupervised model performs 
-strongly without any labels, making it the only viable option 
-when ground truth data is unavailable. A hybrid approach is 
-recommended for real-world deployment.
-
-
-DASHBOARD NAVIGATION
----------------------
-The Streamlit dashboard contains six pages:
-
-  1. Project Overview      - Key statistics and research questions
-  2. Dataset Explorer      - Interactive data browsing and filtering
-  3. Supervised Model      - Live Random Forest training and results
-  4. Unsupervised Model    - Live Isolation Forest detection
-  5. Side-by-Side Compare  - Full comparative analysis and charts
-  6. Dissertation Summary  - Research findings and contribution
-
-================================================================
+Franklin Iwuoha, MSc Information and Communication Technology, Anglia Ruskin University
